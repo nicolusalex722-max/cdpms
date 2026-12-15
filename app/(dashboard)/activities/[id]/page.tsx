@@ -1,9 +1,13 @@
-"use client";
-
-import { useParams } from "next/navigation";
 import { ActivityDetailsPage } from "@/components/activity-details/activity-details-page";
 
-export default function ActivityDetails() {
-  const params = useParams<{ id: string }>();
-  return <ActivityDetailsPage activityId={params.id} />;
+interface PageProps {
+  params: Promise<{
+    id: string;
+  }>;
+}
+
+export default async function ActivityDetails({ params }: PageProps) {
+  const { id } = await params;
+
+  return <ActivityDetailsPage activityId={id} />;
 }

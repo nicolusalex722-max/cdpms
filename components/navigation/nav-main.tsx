@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,14 +13,20 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-import { navigation, type NavItem, type NavGroup } from "@/lib/navigation";
+import { navigation, type NavItem } from "@/lib/navigation";
 
-function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
+function NavGroupContentInner({
+  label,
+  items,
+}: {
+  label: string;
+  items: NavItem[];
+}) {
   const pathname = usePathname();
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-sidebar-foreground/60">
+      <SidebarGroupLabel>
         {label}
       </SidebarGroupLabel>
 
@@ -27,8 +34,10 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
         <SidebarMenu>
           {items.map((item) => {
             const Icon = item.icon;
+
             const active =
-              pathname === item.url || pathname.startsWith(`${item.url}/`);
+              pathname === item.url ||
+              pathname.startsWith(`${item.url}/`);
 
             return (
               <SidebarMenuItem key={item.url}>
@@ -36,9 +45,8 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
                   asChild
                   isActive={active}
                   tooltip={item.title}
-                  className="relative data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground data-[active=true]:before:absolute data-[active=true]:before:left-0 data-[active=true]:before:top-1.5 data-[active=true]:before:h-[calc(100%-12px)] data-[active=true]:before:w-1 data-[active=true]:before:rounded-full data-[active=true]:before:bg-sidebar-primary"
                 >
-                  <Link href={item.url} aria-current={active ? "page" : undefined}>
+                  <Link href={item.url}>
                     <Icon className="size-4" />
                     <span>{item.title}</span>
                   </Link>
@@ -52,11 +60,23 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   );
 }
 
+function NavGroup(props: { label: string; items: NavItem[] }) {
+  return (
+    <Suspense fallback={null}>
+      <NavGroupContentInner {...props} />
+    </Suspense>
+  );
+}
+
 export function NavMain() {
   return (
     <>
-      {navigation.groups.map((g) => (
-        <NavGroup key={g.label} label={g.label} items={g.items} />
+      {navigation.groups.map((group) => (
+        <NavGroup
+          key={group.label}
+          label={group.label}
+          items={group.items}
+        />
       ))}
     </>
   );
