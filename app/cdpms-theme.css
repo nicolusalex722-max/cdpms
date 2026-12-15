@@ -1,0 +1,101 @@
+/*
+  CDPMS theme: Tanzanian national colours, tuned for a government-grade UI.
+  Green (land), gold (minerals), black (people), blue (lakes & ocean).
+  Replace the :root / .dark blocks in app/globals.css with this file
+  (or @import it right after tailwindcss) â€” Tailwind v4 + shadcn/ui.
+*/
+
+:root {
+  --radius: 0.625rem;
+
+  --background: #f3f7f4;
+  --foreground: #0f2419;
+  --card: #ffffff;
+  --card-foreground: #0f2419;
+  --popover: #ffffff;
+  --popover-foreground: #0f2419;
+
+  --primary: #12803f;
+  --primary-foreground: #ffffff;
+  --secondary: #e4efe8;
+  --secondary-foreground: #0a3a22;
+  --muted: #ecf2ee;
+  --muted-foreground: #55675c;
+  --accent: #fdf1b8;
+  --accent-foreground: #4a3a00;
+
+  --destructive: #c62f2f;
+  --border: #d8e3dc;
+  --input: #d8e3dc;
+  --ring: #12803f;
+
+  /* Status + brand extras */
+  --gold: #fcd116;
+  --info: #0b7fb0;
+  --success: #1a8f3f;
+  --warning: #e0a800;
+  --warning-ink: #835f00;
+
+  /* Sidebar: deep forest green with gold highlights */
+  --sidebar: #0a2e1f;
+  --sidebar-foreground: #e4efe8;
+  --sidebar-primary: #fcd116;
+  --sidebar-primary-foreground: #0a2e1f;
+  --sidebar-accent: #134230;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1c4d37;
+  --sidebar-ring: #fcd116;
+
+  --chart-1: #12803f;
+  --chart-2: #fcd116;
+  --chart-3: #0b7fb0;
+  --chart-4: #0a2e1f;
+  --chart-5: #c62f2f;
+}
+
+.dark {
+  --background: #08150f;
+  --foreground: #e8f1ec;
+  --card: #0e211a;
+  --card-foreground: #e8f1ec;
+  --popover: #0e211a;
+  --popover-foreground: #e8f1ec;
+
+  --primary: #2fb862;
+  --primary-foreground: #05140c;
+  --secondary: #16322560;
+  --secondary-foreground: #e8f1ec;
+  --muted: #142b21;
+  --muted-foreground: #9db3a6;
+  --accent: #3a3208;
+  --accent-foreground: #fcd116;
+
+  --destructive: #ef6a6a;
+  --border: #1d3a2d;
+  --input: #1d3a2d;
+  --ring: #2fb862;
+
+  --gold: #fcd116;
+  --info: #3fb0e0;
+  --success: #3ccc72;
+  --warning: #f2c230;
+  --warning-ink: #f2c230;
+
+  --sidebar: #061a12;
+  --sidebar-foreground: #e4efe8;
+  --sidebar-primary: #fcd116;
+  --sidebar-primary-foreground: #061a12;
+  --sidebar-accent: #0f2d20;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #173a2a;
+  --sidebar-ring: #fcd116;
+}
+
+@theme inline {
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-gold: var(--gold);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+}
