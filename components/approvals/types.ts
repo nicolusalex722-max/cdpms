@@ -20,6 +20,34 @@ export interface ApprovalRow {
   evidence: number;
 }
 
+/** Action a reviewer can take on a submission from the Actions menu. */
+export type ApprovalAction = "approve" | "return" | "reject";
+
+export interface ApprovalActionDef {
+  action: ApprovalAction;
+  label: string;
+  status: ApprovalStatus;
+}
+
+export const APPROVAL_ACTIONS: ApprovalActionDef[] = [
+  { action: "approve", label: "Approve", status: "Approved" },
+  { action: "return", label: "Return for Revision", status: "Returned" },
+  { action: "reject", label: "Reject", status: "Rejected" },
+];
+
+/** Which status-changing actions are valid for a given submission status. */
+export function validActionsFor(status: ApprovalStatus): ApprovalAction[] {
+  switch (status) {
+    case "Pending":
+      return ["approve", "return", "reject"];
+    case "Returned":
+      return ["approve", "reject"];
+    case "Approved":
+    case "Rejected":
+      return [];
+  }
+}
+
 export interface ApprovalFilters {
   query: string;
   status: ApprovalStatus | "all";

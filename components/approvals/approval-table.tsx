@@ -5,23 +5,31 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ClipboardCheck, Eye, MoreHorizontal, Paperclip } from "lucide-react";
+import { CheckCircle, Eye, MoreHorizontal, Paperclip, RotateCcw, XCircle } from "lucide-react";
 import { ApprovalStatusBadge } from "./approval-status";
-import type { ApprovalRow } from "./types";
+import type { ApprovalAction, ApprovalRow, ApprovalStatus } from "./types";
+import { APPROVAL_ACTIONS, validActionsFor } from "./types";
 
 interface ApprovalTableProps {
   rows: ApprovalRow[];
   /** Whether the signed-in user may decide on this row */
   canReview: (row: ApprovalRow) => boolean;
   onView?: (row: ApprovalRow) => void;
-  onReview?: (row: ApprovalRow) => void;
+  onStatusChange?: (row: ApprovalRow, status: ApprovalStatus) => void;
 }
+
+const ACTION_ICONS: Record<ApprovalAction, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
+  approve: CheckCircle,
+  return: RotateCcw,
+  reject: XCircle,
+};
 
 const COLUMNS = ["Activity", "Officer", "Quarter", "Result", "Evidence", "Submitted", "Status"];
 
-export function ApprovalTable({ rows, canReview, onView, onReview }: ApprovalTableProps) {
+export function ApprovalTable({ rows, canReview, onView, onStatusChange }: ApprovalTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
       <div className="overflow-x-auto">
@@ -65,11 +73,22 @@ export function ApprovalTable({ rows, canReview, onView, onReview }: ApprovalTab
                       <DropdownMenuItem onSelect={() => onView?.(r)}>
                         <Eye className="mr-2 h-4 w-4" /> View Details
                       </DropdownMenuItem>
-                      {canReview(r) && (
-                        <DropdownMenuItem onSelect={() => onReview?.(r)}>
-                          <ClipboardCheck className="mr-2 h-4 w-4" /> Review
-                        </DropdownMenuItem>
+                      {canReview(r) && validActionsFor(r.status).length > 0 && (
+                        <DropdownMenuSeparator />
                       )}
+                      {canReview(r) &&
+                        validActionsFor(r.status).map((action) => {
+                          const def = APPROVAL_ACTIONS.find((a) => a.action === action)!;
+                          const Icon = ACTION_ICONS[action];
+                          return (
+                            <DropdownMenuItem
+                              key={action}
+                              onSelect={() => onStatusChange?.(r, def.status)}
+                            >
+                              <Icon className="mr-2 h-4 w-4" /> {def.label}
+                            </DropdownMenuItem>
+                          );
+                        })}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </td>

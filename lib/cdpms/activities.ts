@@ -149,7 +149,7 @@ const base = {
 /** Sample data — replace with API / database results. */
 export const activityRows: Activity[] = [
   {
-    ...base, id: "a1", goalId: "g1", assignmentId: "as1", goal: "Kusajili vikundi vya uzalishaji mali", quarter: 2, status: "Submitted",
+    ...base, id: "a1", goalId: "g1", assignmentId: "as1", goal: "Kusajili vikundi vya uzalishaji mali", quarter: 2, status: "Submitted", author: "Amina",
     updatedAt: "08 Dec 2025", attachments: 3, quantity: 9,
     description: "Mikutano ya uhamasishaji ilifanyika kwenye kata tano na vikundi vilisajiliwa.",
     achievements: "Vikundi 9 vimesajiliwa.", challenges: "Vikundi 2 vinasubiri nyaraka.", remarks: "Tunaelekea kufikia lengo.",
@@ -172,7 +172,7 @@ export const activityRows: Activity[] = [
     timeline: [t("26 Nov 2025", "Activity started"), t("28 Nov 2025", "Draft saved")],
   },
   {
-    ...base, id: "a4", goalId: "g5", assignmentId: "as4", goal: "Kusimamia miradi ya maendeleo ya vijiji", quarter: 2, status: "Returned",
+    ...base, id: "a4", goalId: "g5", assignmentId: "as4", goal: "Kusimamia miradi ya maendeleo ya vijiji", quarter: 2, status: "Returned", author: "Joseph",
     updatedAt: "20 Nov 2025", attachments: 0, quantity: 1,
     description: "Usimamizi wa mradi mmoja wa kijiji.", achievements: "Mradi 1 umekaguliwa.", challenges: "Upungufu wa fedha.",
     reviewerComment: "Please attach the village project progress reports and explain the funding gap.",

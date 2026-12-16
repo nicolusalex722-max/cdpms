@@ -2,7 +2,7 @@ export default function Home() {
   return (
     <div className="light min-h-screen bg-white font-sans">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-green-50 via-white to-white">
+      <section className="relative overflow-hidden bg-linear-to-b from-green-50 via-white to-white">
         <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5" aria-hidden="true" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32">
           <div className="text-center max-w-3xl mx-auto">
@@ -43,7 +43,7 @@ export default function Home() {
           </div>
         </div>
         {/* Decorative elements */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" aria-hidden="true" />
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-white to-transparent" aria-hidden="true" />
       </section>
 
       {/* Features Section */}

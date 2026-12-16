@@ -14,6 +14,7 @@ import { ApprovalTable } from "./approval-table";
 import { ApprovalDetailsDialog } from "./approval-details";
 import { ApprovalDialog } from "./approval-dialog";
 import { activityRows, canReview, transition } from "@/lib/cdpms/activities";
+import { currentUser } from "@/lib/cdpms/user";
 import {
   deriveApprovals,
   filterApprovals,
@@ -23,8 +24,9 @@ import {
 import {
   DEFAULT_APPROVAL_FILTERS,
   type ApprovalFilters,
+  type ApprovalStatus,
 } from "./types";
-import type { Activity, ReviewDecision } from "@/components/activities/types";
+import type { Activity, ActivityStatusValue, ReviewDecision } from "@/components/activities/types";
 
 export function ApprovalsPage() {
   // TODO: share this state with the Activities page (store or API) so decisions appear in both
@@ -95,10 +97,25 @@ export function ApprovalsPage() {
           rows={visible}
           canReview={(r) => {
             const a = find(r.id);
-            return !!a && canReview(a);
+            return !!a && isReviewerRole() && a.author !== currentUser.shortName;
           }}
           onView={(r) => setViewingId(r.id)}
-          onReview={(r) => setReviewing(find(r.id))}
+          onStatusChange={(r, status) => {
+            const a = find(r.id);
+            if (!a) return;
+            const actionLabel: Record<ApprovalStatus, string> = {
+              Approved: "Approved",
+              Returned: "Returned for changes",
+              Rejected: "Rejected",
+              Pending:  "Pending",
+            };
+            setActivities((prev) =>
+              prev.map((x) =>
+                x.id === a.id ? transition(x, status as ActivityStatusValue, actionLabel[status], "") : x
+              ),
+            );
+            setNotice(`"${a.goal}" was ${status.toLowerCase()}.`);
+          }}
         />
       )}
 
