@@ -1,4 +1,7 @@
 // components/planning/goal-table.tsx
+"use client";
+
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,14 +17,14 @@ import { GoalProgress } from "./goal-progress";
 
 interface GoalTableProps {
   goals: Goal[];
-  onView?: (goal: Goal) => void;
   onEdit?: (goal: Goal) => void;
   onDelete?: (goal: Goal) => void;
 }
 
 const COLUMNS = ["Goal", "Annual Target", "Quarter", "Progress", "Status", "Updated"];
 
-export function GoalTable({ goals, onView, onEdit, onDelete }: GoalTableProps) {
+export function GoalTable({ goals, onEdit, onDelete }: GoalTableProps) {
+  const router = useRouter();
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
       <div className="overflow-x-auto">
@@ -54,7 +57,7 @@ export function GoalTable({ goals, onView, onEdit, onDelete }: GoalTableProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => onView?.(g)}>
+                      <DropdownMenuItem onSelect={() => router.push(`/goals/${g.id}`)}>
                         <Eye className="mr-2 h-4 w-4" /> View
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => onEdit?.(g)}>

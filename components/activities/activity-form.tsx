@@ -21,7 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { goalOptions, isDuplicate, quarterTarget } from "@/lib/cdpms/activities";
+import { goalOptionsForCurrentUser, isDuplicate, quarterTarget } from "@/lib/cdpms/activities";
 import type { Activity, ActivityFormValues } from "./types";
 
 interface ActivityFormProps {
@@ -82,6 +82,7 @@ function ActivityFormBody({
   const [remarks, setRemarks] = useState(activity?.remarks ?? "");
   const [errors, setErrors] = useState<Errors>({});
 
+  const options = goalOptionsForCurrentUser(activity?.goalId);
   const target = goalId ? quarterTarget(goalId, Number(quarter)) : null;
 
   function save(intent: "draft" | "submit") {
@@ -120,13 +121,13 @@ function ActivityFormBody({
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
-        <Field id="act-goal" label="Goal" error={errors.goal}>
+        <Field id="act-goal" label="Goal" error={errors.goal} hint="Only goals assigned to you are listed.">
           <Select value={goalId} onValueChange={setGoalId}>
             <SelectTrigger id="act-goal" className="w-full" aria-invalid={!!errors.goal}>
               <SelectValue placeholder="Select goal" />
             </SelectTrigger>
             <SelectContent>
-              {goalOptions.map((g) => <SelectItem key={g.id} value={g.id}>{g.title}</SelectItem>)}
+              {options.map((g) => <SelectItem key={g.id} value={g.id}>{g.title}</SelectItem>)}
             </SelectContent>
           </Select>
         </Field>

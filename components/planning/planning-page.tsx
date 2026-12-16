@@ -2,7 +2,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -12,11 +11,11 @@ import { GoalFilter } from "./goal-filter";
 import { GoalTable } from "./goal-table";
 import { EmptyGoals } from "./empty-goals";
 import { GoalForm } from "./goal-form";
-import { createGoal, filterGoals, isFiltered, sampleGoals } from "@/lib/cdpms/goals";
+import { createGoal, filterGoals, isFiltered } from "@/lib/cdpms/goals";
+import { sampleGoals } from "./data";
 import { DEFAULT_FILTERS, type Goal, type GoalFilters, type GoalFormValues } from "./types";
 
 export function PlanningPage() {
-  const router = useRouter();
 
   // TODO: replace local state with your API / server actions
   const [goals, setGoals] = useState<Goal[]>(sampleGoals);
@@ -83,7 +82,6 @@ export function PlanningPage() {
       ) : (
         <GoalTable
           goals={visible}
-          onView={(g) => router.push(`/goals/${g.id}`)}
           onEdit={(g) => {
             setEditing(g);
             setFormOpen(true);

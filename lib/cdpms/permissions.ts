@@ -10,6 +10,7 @@ export interface PermissionModule {
 export const PERMISSION_MODULES: PermissionModule[] = [
   { id: "dashboard", label: "Dashboard", actions: ["View"] },
   { id: "planning", label: "Planning", actions: ["View", "Create", "Update", "Delete"] },
+  { id: "assignments", label: "Goal Assignment", actions: ["View", "Create", "Update", "Reassign", "Delete"] },
   { id: "activities", label: "Activities", actions: ["View", "Create", "Edit", "Submit", "Delete"] },
   { id: "approvals", label: "Approvals", actions: ["View", "Approve", "Reject", "Return"] },
   { id: "evidence", label: "Evidence", actions: ["View", "Upload", "Delete"] },

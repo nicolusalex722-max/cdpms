@@ -43,7 +43,7 @@ export function filterUsers(users: UserRow[], f: UserFilters) {
 
 /** Department head per unit (user id). Replace with a real relation. */
 const MANAGERS: Record<string, string> = {
-  "Community Development": "u1",
+  "Supervisor": "u1",
   Planning: "u2",
   Administration: "u3",
   Health: "u5",
@@ -103,7 +103,7 @@ const u = (
 
 /** Sample data — replace with API / database results. */
 export const userRows: UserRow[] = [
-  u("u1", "Nicolaus", "Zilibanda", "EMP001", "Community Development", "Community Development Officer", "Community Development Officer", "Active", "Today", "10 Jan 2024", 6, 81),
+  u("u1", "Nicolaus", "Zilibanda", "EMP001", "Community Development", "Supervisor", "Supervisor", "Active", "Today", "10 Jan 2024", 6, 81),
   u("u2", "Amina", "Juma", "EMP002", "Planning", "Supervisor", "Planning Officer", "Active", "Yesterday", "12 May 2023", 4, 88),
   u("u3", "Joseph", "Mwakyusa", "EMP003", "Administration", "Administrator", "System Administrator", "Active", "Today", "03 Feb 2022", 0, null),
   u("u4", "Neema", "Kileo", "EMP004", "Community Development", "Data Entry Officer", "Records Assistant", "Active", "2 days ago", "21 Aug 2024", 5, 76),

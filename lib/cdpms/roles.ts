@@ -15,21 +15,21 @@ const builtIn = (id: string, name: keyof typeof ROLE_HINT, createdDate: string, 
 export const roleDefs: Role[] = [
   builtIn("r1", "Administrator", "01 Jan 2024", ALL_PERMISSIONS),
   builtIn("r2", "Supervisor", "02 Jan 2024", grant({
-    dashboard: [], planning: ["Create", "Update"], activities: [], approvals: ["Approve", "Reject", "Return"],
+    dashboard: [], planning: ["Create", "Update"], assignments: ["Create", "Update", "Reassign", "Delete"], activities: [], approvals: ["Approve", "Reject", "Return"],
     evidence: [], performance: [], reports: ["Generate", "Export"], notifications: ["Send"],
     users: [], settings: ["Update"],
   })),
   builtIn("r3", "Community Development Officer", "03 Jan 2024", grant({
-    dashboard: [], planning: ["Create", "Update"], activities: ["Create", "Edit", "Submit"],
+    dashboard: [], planning: ["Create", "Update"], assignments: [], activities: ["Create", "Edit", "Submit"],
     evidence: ["Upload", "Delete"], performance: [], reports: ["Generate", "Export"],
     notifications: [], settings: ["Update"],
   })),
   builtIn("r4", "Data Entry Officer", "04 Jan 2024", grant({
-    dashboard: [], planning: [], activities: ["Create", "Edit", "Submit"], evidence: ["Upload"],
+    dashboard: [], planning: [], assignments: [], activities: ["Create", "Edit", "Submit"], evidence: ["Upload"],
     reports: [], notifications: [], settings: [],
   })),
   builtIn("r5", "Viewer", "05 Jan 2024", grant({
-    dashboard: [], planning: [], activities: [], approvals: [], evidence: [], performance: [],
+    dashboard: [], planning: [], assignments: [], activities: [], approvals: [], evidence: [], performance: [],
     reports: [], notifications: [], settings: [],
   })),
 ];

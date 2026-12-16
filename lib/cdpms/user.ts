@@ -3,8 +3,8 @@ export const currentUser = {
   name: "Nicolaus Zilibanda",
   shortName: "Nicolaus",
   employeeId: "EMP001",
-  role: "Community Development Officer",
-  roleShort: "Community Officer",
+  role: "Supervisor",
+  roleShort: "Supervisor",
   avatar: "",
 };
 

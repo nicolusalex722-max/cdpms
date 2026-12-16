@@ -1,6 +1,5 @@
 "use client";
 
-import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,31 +12,29 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
+import { getProfile } from "@/lib/cdpms/settings";
 import { navigation, type NavItem } from "@/lib/navigation";
 
-function NavGroupContentInner({
-  label,
-  items,
-}: {
-  label: string;
-  items: NavItem[];
-}) {
+function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   const pathname = usePathname();
+
+  // Show only what the signed-in role may open
+  const role = getProfile().role;
+  const visible = items.filter((i) => !i.roles || i.roles.includes(role));
+  if (visible.length === 0) return null;
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>
+      <SidebarGroupLabel className="text-sidebar-foreground/60">
         {label}
       </SidebarGroupLabel>
 
       <SidebarGroupContent>
         <SidebarMenu>
-          {items.map((item) => {
+          {visible.map((item) => {
             const Icon = item.icon;
-
             const active =
-              pathname === item.url ||
-              pathname.startsWith(`${item.url}/`);
+              pathname === item.url || pathname.startsWith(`${item.url}/`);
 
             return (
               <SidebarMenuItem key={item.url}>
@@ -45,8 +42,9 @@ function NavGroupContentInner({
                   asChild
                   isActive={active}
                   tooltip={item.title}
+                  className="relative data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground data-[active=true]:before:absolute data-[active=true]:before:left-0 data-[active=true]:before:top-1.5 data-[active=true]:before:h-[calc(100%-12px)] data-[active=true]:before:w-1 data-[active=true]:before:rounded-full data-[active=true]:before:bg-sidebar-primary"
                 >
-                  <Link href={item.url}>
+                  <Link href={item.url} aria-current={active ? "page" : undefined}>
                     <Icon className="size-4" />
                     <span>{item.title}</span>
                   </Link>
@@ -60,24 +58,11 @@ function NavGroupContentInner({
   );
 }
 
-function NavGroup(props: { label: string; items: NavItem[] }) {
-  return (
-    <Suspense fallback={null}>
-      <NavGroupContentInner {...props} />
-    </Suspense>
-  );
-}
-
 export function NavMain() {
   return (
     <>
-      {navigation.groups.map((group) => (
-        <NavGroup
-          key={group.label}
-          label={group.label}
-          items={group.items}
-        />
-      ))}
+      <NavGroup label="Main" items={navigation.main} />
+      <NavGroup label="Administration" items={navigation.secondary} />
     </>
   );
 }

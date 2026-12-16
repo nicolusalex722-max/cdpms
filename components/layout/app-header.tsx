@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 import { HeaderSearch } from "@/components/header/header-search";
@@ -34,7 +35,9 @@ export function AppHeader({
           {period}
         </span>
 
-        <HeaderSearch />
+        <Suspense fallback={<div className="w-full max-w-md md:block" />}>
+          <HeaderSearch />
+        </Suspense>
         <HeaderActions />
       </div>
     </header>

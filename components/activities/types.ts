@@ -38,6 +38,8 @@ export interface TimelineEntry {
 /** Full record: one quarterly activity report for one goal (a row of Fomu Na. 3). */
 export interface Activity extends ActivityRow {
   goalId: string;
+  /** The goal assignment this report belongs to (Goal -> GoalAssignment -> Activity) */
+  assignmentId?: string;
   author: string;
   /** Quantity achieved in the quarter, compared with the goal's quarter target */
   quantity: number;

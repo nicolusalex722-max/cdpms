@@ -4,6 +4,7 @@ import { sampleGoals } from "./goals";
 import { getProfile } from "./settings";
 import { currentUser } from "./user";
 import { userRows } from "./users";
+import { assignedGoalIdsFor, assignmentFor, currentOfficer } from "@/components/goal-assignment/data";
 import {
   DEFAULT_ACTIVITY_FILTERS,
   type Activity,
@@ -16,6 +17,19 @@ import {
 /* ---------- goal lookups (activities report against planning goals) ---------- */
 
 export const goalOptions = sampleGoals.map((g) => ({ id: g.id, title: g.title }));
+/**
+ * Goals the signed-in officer may report activities against: the ones assigned to them.
+ * Falls back to every goal for users who are not assignable officers.
+ * `includeGoalId` keeps the goal of an activity that is being edited.
+ */
+export function goalOptionsForCurrentUser(includeGoalId?: string) {
+  const officer = currentOfficer();
+  if (!officer) return goalOptions;
+  const ids = assignedGoalIdsFor(officer.id);
+  if (ids.size === 0) return goalOptions;
+  return goalOptions.filter((g) => ids.has(g.id) || g.id === includeGoalId);
+}
+
 export const goalOf = (goalId: string) => sampleGoals.find((g) => g.id === goalId);
 export const quarterTarget = (goalId: string, quarter: number) =>
   goalOf(goalId)?.quarters.find((q) => q.quarter === quarter)?.target ?? 0;
@@ -74,6 +88,7 @@ export function createActivity(v: ActivityFormValues, status: "Draft" | "Submitt
   return {
     id: crypto.randomUUID(),
     goalId: v.goalId,
+    assignmentId: assignmentFor(v.goalId, currentOfficer()?.id)?.id,
     goal: goalOf(v.goalId)?.title ?? "",
     quarter: v.quarter,
     status,
@@ -134,7 +149,7 @@ const base = {
 /** Sample data — replace with API / database results. */
 export const activityRows: Activity[] = [
   {
-    ...base, id: "a1", goalId: "g1", goal: "Kusajili vikundi vya uzalishaji mali", quarter: 2, status: "Submitted",
+    ...base, id: "a1", goalId: "g1", assignmentId: "as1", goal: "Kusajili vikundi vya uzalishaji mali", quarter: 2, status: "Submitted",
     updatedAt: "08 Dec 2025", attachments: 3, quantity: 9,
     description: "Mikutano ya uhamasishaji ilifanyika kwenye kata tano na vikundi vilisajiliwa.",
     achievements: "Vikundi 9 vimesajiliwa.", challenges: "Vikundi 2 vinasubiri nyaraka.", remarks: "Tunaelekea kufikia lengo.",
@@ -142,7 +157,7 @@ export const activityRows: Activity[] = [
     timeline: [t("01 Dec 2025", "Activity started"), t("05 Dec 2025", "Draft saved"), t("08 Dec 2025", "Submitted for review")],
   },
   {
-    ...base, id: "a2", goalId: "g3", goal: "Kutoa mafunzo ya ujasiriamali kwa vijana", quarter: 2, status: "Approved",
+    ...base, id: "a2", goalId: "g3", assignmentId: "as2", goal: "Kutoa mafunzo ya ujasiriamali kwa vijana", quarter: 2, status: "Approved",
     updatedAt: "02 Dec 2025", attachments: 2, quantity: 3,
     description: "Mafunzo matatu ya ujasiriamali yalitolewa kwa vijana.",
     achievements: "Vijana 90 wamepata mafunzo.", remarks: "Lengo la robo limefikiwa.",
@@ -150,14 +165,14 @@ export const activityRows: Activity[] = [
     timeline: [t("20 Nov 2025", "Activity started"), t("25 Nov 2025", "Submitted for review"), t("02 Dec 2025", "Approved", "Amina")],
   },
   {
-    ...base, id: "a3", goalId: "g4", goal: "Kufuatilia mikopo ya asilimia 10 ya halmashauri", quarter: 2, status: "Draft",
+    ...base, id: "a3", goalId: "g4", assignmentId: "as3", goal: "Kufuatilia mikopo ya asilimia 10 ya halmashauri", quarter: 2, status: "Draft",
     updatedAt: "28 Nov 2025", attachments: 1, quantity: 3,
     description: "Ufuatiliaji wa marejesho ya mikopo kwa vikundi.", achievements: "", challenges: "Marejesho yamechelewa.",
     files: [f("f6", "Loan follow-up notes.pdf", "190 KB")],
     timeline: [t("26 Nov 2025", "Activity started"), t("28 Nov 2025", "Draft saved")],
   },
   {
-    ...base, id: "a4", goalId: "g5", goal: "Kusimamia miradi ya maendeleo ya vijiji", quarter: 2, status: "Returned",
+    ...base, id: "a4", goalId: "g5", assignmentId: "as4", goal: "Kusimamia miradi ya maendeleo ya vijiji", quarter: 2, status: "Returned",
     updatedAt: "20 Nov 2025", attachments: 0, quantity: 1,
     description: "Usimamizi wa mradi mmoja wa kijiji.", achievements: "Mradi 1 umekaguliwa.", challenges: "Upungufu wa fedha.",
     reviewerComment: "Please attach the village project progress reports and explain the funding gap.",
@@ -165,14 +180,14 @@ export const activityRows: Activity[] = [
     timeline: [t("10 Nov 2025", "Activity started"), t("14 Nov 2025", "Submitted for review"), t("20 Nov 2025", "Returned for changes", "Amina")],
   },
   {
-    ...base, id: "a5", goalId: "g1", goal: "Kusajili vikundi vya uzalishaji mali", quarter: 1, status: "Approved",
+    ...base, id: "a5", goalId: "g1", assignmentId: "as1", goal: "Kusajili vikundi vya uzalishaji mali", quarter: 1, status: "Approved",
     updatedAt: "12 Oct 2025", attachments: 2, quantity: 10,
     description: "Usajili wa vikundi robo ya kwanza.", achievements: "Vikundi 10 vimesajiliwa.", remarks: "Lengo limefikiwa.",
     files: [f("f7", "Q1 registration list.pdf", "390 KB"), f("f8", "Certificates.zip", "1.4 MB")],
     timeline: [t("01 Oct 2025", "Activity started"), t("08 Oct 2025", "Submitted for review"), t("12 Oct 2025", "Approved", "Amina")],
   },
   {
-    ...base, id: "a6", goalId: "g5", goal: "Kusimamia miradi ya maendeleo ya vijiji", quarter: 1, status: "Rejected",
+    ...base, id: "a6", goalId: "g5", assignmentId: "as4", goal: "Kusimamia miradi ya maendeleo ya vijiji", quarter: 1, status: "Rejected",
     updatedAt: "15 Oct 2025", attachments: 1, quantity: 2,
     description: "Usimamizi wa miradi ya vijiji robo ya kwanza.", achievements: "Miradi 2 imekaguliwa.",
     reviewerComment: "The figures do not match the field reports. Submit a new report for this quarter.",

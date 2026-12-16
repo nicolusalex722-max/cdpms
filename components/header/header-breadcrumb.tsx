@@ -22,7 +22,7 @@ export function HeaderBreadcrumb({ items }: HeaderBreadcrumbProps) {
                 {item}
               </span>
 
-              {!last && <ChevronRight size={14} aria-hidden />}
+              {!last && <ChevronRight size={10} aria-hidden />}
             </li>
           );
         })}

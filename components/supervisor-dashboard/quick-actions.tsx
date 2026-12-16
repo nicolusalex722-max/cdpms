@@ -9,7 +9,7 @@ const ACTIONS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Approve Activities", href: "/approvals", icon: ClipboardCheck },
   { label: "View Reports", href: "/reports", icon: FileText },
   { label: "Manage Officers", href: "/users", icon: Users },
-  { label: "Planning Module", href: "/goals", icon: Target },
+  { label: "Planning Module", href: "/planning", icon: Target },
   { label: "Performance Module", href: "/performance", icon: ChartColumn },
   { label: "Notifications", href: "/notifications", icon: Bell },
 ];
