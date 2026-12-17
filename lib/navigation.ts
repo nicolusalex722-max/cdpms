@@ -44,7 +44,7 @@ export const navigation: {
   secondary: [
     { title: "Notifications", url: "/notifications", icon: Bell },
     { title: "Users", url: "/users", icon: Users, roles: REVIEWERS },
-    { title: "Roles & Permissions", url: "/roles", icon: ShieldCheck, roles: ["Administrator"] },
+    { title: "Roles & Permissions", url: "/roles", icon: ShieldCheck, roles: ["Administrator", "Supervisor"] },
     { title: "Settings", url: "/settings", icon: Settings },
   ],
 };

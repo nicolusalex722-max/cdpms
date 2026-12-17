@@ -1,101 +1,121 @@
+
 /*
-  CDPMS theme: Tanzanian national colours, tuned for a government-grade UI.
-  Green (land), gold (minerals), black (people), blue (lakes & ocean).
-  Replace the :root / .dark blocks in app/globals.css with this file
-  (or @import it right after tailwindcss) â€” Tailwind v4 + shadcn/ui.
-*/
+ * CDPMS Theme
+ * Tanzanian national identity with Ocean Blue as the primary UI colour.
+ * Green, gold, black and blue remain part of the brand identity.
+ */
 
 :root {
   --radius: 0.625rem;
 
-  --background: #f3f7f4;
-  --foreground: #0f2419;
-  --card: #ffffff;
-  --card-foreground: #0f2419;
-  --popover: #ffffff;
-  --popover-foreground: #0f2419;
+  --background: #f3f7f8;
+  --foreground: #10232b;
 
-  --primary: #12803f;
+  --card: #ffffff;
+  --card-foreground: #10232b;
+  --popover: #ffffff;
+  --popover-foreground: #10232b;
+
+  /* Ocean Blue – Primary */
+  --primary: #087fa3;
   --primary-foreground: #ffffff;
-  --secondary: #e4efe8;
-  --secondary-foreground: #0a3a22;
-  --muted: #ecf2ee;
-  --muted-foreground: #55675c;
-  --accent: #fdf1b8;
-  --accent-foreground: #4a3a00;
+
+  --secondary: #e4f1f5;
+  --secondary-foreground: #07516b;
+
+  --muted: #edf2f4;
+  --muted-foreground: #5b6d75;
+
+  --accent: #fff2c2;
+  --accent-foreground: #5c4500;
 
   --destructive: #c62f2f;
-  --border: #d8e3dc;
-  --input: #d8e3dc;
-  --ring: #12803f;
+  --border: #d8e3e7;
+  --input: #d8e3e7;
+  --ring: #087fa3;
 
-  /* Status + brand extras */
+  /* Brand colours */
+  --brand-blue: #087fa3;
+  --brand-blue-dark: #066987;
+  --brand-blue-light: #e5f4f8;
+
   --gold: #fcd116;
-  --info: #0b7fb0;
+  --info: #087fa3;
   --success: #1a8f3f;
   --warning: #e0a800;
   --warning-ink: #835f00;
 
-  /* Sidebar: deep forest green with gold highlights */
-  --sidebar: #0a2e1f;
-  --sidebar-foreground: #e4efe8;
+  /* Sidebar */
+  --sidebar: #092e3b;
+  --sidebar-foreground: #e4f1f5;
   --sidebar-primary: #fcd116;
-  --sidebar-primary-foreground: #0a2e1f;
-  --sidebar-accent: #134230;
+  --sidebar-primary-foreground: #092e3b;
+  --sidebar-accent: #104456;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1c4d37;
+  --sidebar-border: #1c5062;
   --sidebar-ring: #fcd116;
 
-  --chart-1: #12803f;
+  /* Charts */
+  --chart-1: #087fa3;
   --chart-2: #fcd116;
-  --chart-3: #0b7fb0;
-  --chart-4: #0a2e1f;
+  --chart-3: #12803f;
+  --chart-4: #092e3b;
   --chart-5: #c62f2f;
 }
 
 .dark {
-  --background: #08150f;
-  --foreground: #e8f1ec;
-  --card: #0e211a;
-  --card-foreground: #e8f1ec;
-  --popover: #0e211a;
-  --popover-foreground: #e8f1ec;
+  --background: #081820;
+  --foreground: #e8f1f4;
 
-  --primary: #2fb862;
-  --primary-foreground: #05140c;
-  --secondary: #16322560;
-  --secondary-foreground: #e8f1ec;
-  --muted: #142b21;
-  --muted-foreground: #9db3a6;
+  --card: #102832;
+  --card-foreground: #e8f1f4;
+  --popover: #102832;
+  --popover-foreground: #e8f1f4;
+
+  --primary: #35afd0;
+  --primary-foreground: #061820;
+
+  --secondary: #173844;
+  --secondary-foreground: #e8f1f4;
+
+  --muted: #142f3a;
+  --muted-foreground: #9db3bd;
+
   --accent: #3a3208;
   --accent-foreground: #fcd116;
 
   --destructive: #ef6a6a;
-  --border: #1d3a2d;
-  --input: #1d3a2d;
-  --ring: #2fb862;
+  --border: #23414c;
+  --input: #23414c;
+  --ring: #35afd0;
+
+  --brand-blue: #35afd0;
+  --brand-blue-dark: #1689aa;
+  --brand-blue-light: #123744;
 
   --gold: #fcd116;
-  --info: #3fb0e0;
+  --info: #35afd0;
   --success: #3ccc72;
   --warning: #f2c230;
   --warning-ink: #f2c230;
 
-  --sidebar: #061a12;
-  --sidebar-foreground: #e4efe8;
+  --sidebar: #061a22;
+  --sidebar-foreground: #e4f1f5;
   --sidebar-primary: #fcd116;
-  --sidebar-primary-foreground: #061a12;
-  --sidebar-accent: #0f2d20;
+  --sidebar-primary-foreground: #061a22;
+  --sidebar-accent: #10313e;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #173a2a;
+  --sidebar-border: #1d3e4b;
   --sidebar-ring: #fcd116;
 }
 
 @theme inline {
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans, ui-sans-serif, system-ui, sans-serif);
+
   --color-gold: var(--gold);
   --color-info: var(--info);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-ink: var(--warning-ink);
+  --color-brand-blue: var(--brand-blue);
 }
