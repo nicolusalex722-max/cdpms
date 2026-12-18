@@ -1,13 +1,14 @@
 // components/roles/roles-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, RotateCcw, Save } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Notice } from "@/components/shared/notice";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { RolesSummary } from "./roles-summary";
 import { RolesTable } from "./roles-table";
 import { RoleDetails } from "./role-details";
@@ -31,8 +32,14 @@ export function RolesPage() {
   const [deleting, setDeleting] = useState<RoleRow | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const rows = useMemo(() => toRows(roles), [roles]);
+  const paginatedRows = useMemo(
+    () => rows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [rows, currentPage, pageSize],
+  );
   const selected = roles.find((r) => r.id === selectedId) ?? roles[0];
   const selectedRow = rows.find((r) => r.id === selected?.id);
   const assigned = selected ? usersOfRole(selected.name) : [];
@@ -132,12 +139,21 @@ export function RolesPage() {
           <RolesSummary roles={roles} rows={rows} />
 
           <RolesTable
-            rows={rows}
+            rows={paginatedRows}
             selectedId={selected.id}
             onSelect={(r) => requestSelect(r.id)}
             onEdit={openEdit}
             onDuplicate={handleDuplicate}
             onDelete={requestDelete}
+          />
+
+          <DataTablePagination
+            totalCount={rows.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="roles"
           />
 
           <section className="space-y-4" aria-label={`${selected.name} role`}>

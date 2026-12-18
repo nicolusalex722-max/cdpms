@@ -1,13 +1,14 @@
 // components/approvals/approvals-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Info, SearchX, Inbox } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { ApprovalSummary } from "./approval-summary";
 import { ApprovalFilter } from "./approval-filter";
 import { ApprovalTable } from "./approval-table";
@@ -35,11 +36,22 @@ export function ApprovalsPage() {
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [reviewing, setReviewing] = useState<Activity | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const rows = useMemo(() => deriveApprovals(activities), [activities]);
   const visible = useMemo(() => filterApprovals(rows, filters), [rows, filters]);
+  const paginatedRows = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const dirty = isApprovalFiltered(filters);
   const reviewer = isReviewerRole();
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   const find = (id: string) => activities.find((a) => a.id === id) ?? null;
   const viewing = viewingId ? find(viewingId) : null;
@@ -77,7 +89,7 @@ export function ApprovalsPage() {
         dirty={dirty}
       />
 
-      {visible.length === 0 ? (
+      {paginatedRows.length === 0 ? (
         <Empty className="border bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon" className="bg-primary/10 text-primary">
@@ -93,30 +105,41 @@ export function ApprovalsPage() {
           {dirty && <Button variant="outline" onClick={() => setFilters(DEFAULT_APPROVAL_FILTERS)}>Clear filters</Button>}
         </Empty>
       ) : (
-        <ApprovalTable
-          rows={visible}
-          canReview={(r) => {
-            const a = find(r.id);
-            return !!a && isReviewerRole() && a.author !== currentUser.shortName;
-          }}
-          onView={(r) => setViewingId(r.id)}
-          onStatusChange={(r, status) => {
-            const a = find(r.id);
-            if (!a) return;
-            const actionLabel: Record<ApprovalStatus, string> = {
-              Approved: "Approved",
-              Returned: "Returned for changes",
-              Rejected: "Rejected",
-              Pending:  "Pending",
-            };
-            setActivities((prev) =>
-              prev.map((x) =>
-                x.id === a.id ? transition(x, status as ActivityStatusValue, actionLabel[status], "") : x
-              ),
-            );
-            setNotice(`"${a.goal}" was ${status.toLowerCase()}.`);
-          }}
-        />
+        <>
+          <ApprovalTable
+            rows={paginatedRows}
+            canReview={(r) => {
+              const a = find(r.id);
+              return !!a && isReviewerRole() && a.author !== currentUser.shortName;
+            }}
+            onView={(r) => setViewingId(r.id)}
+            onStatusChange={(r, status) => {
+              const a = find(r.id);
+              if (!a) return;
+              const actionLabel: Record<ApprovalStatus, string> = {
+                Approved: "Approved",
+                Returned: "Returned for changes",
+                Rejected: "Rejected",
+                Pending:  "Pending",
+              };
+              setActivities((prev) =>
+                prev.map((x) =>
+                  x.id === a.id ? transition(x, status as ActivityStatusValue, actionLabel[status], "") : x
+                ),
+              );
+              setNotice(`"${a.goal}" was ${status.toLowerCase()}.`);
+            }}
+          />
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="approvals"
+          />
+        </>
       )}
 
       <ApprovalDetailsDialog

@@ -1,13 +1,14 @@
 // components/evidence/evidence-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Upload } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Notice } from "@/components/shared/notice";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { EvidenceSummary } from "./evidence-summary";
 import { EvidenceFilter } from "./evidence-filter";
 import { GalleryView } from "./gallery-view";
@@ -43,9 +44,20 @@ export function EvidencePage() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<EvidenceItem | null>(null);
   const [notice, setNotice] = useState<NoticeState | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const visible = useMemo(() => filterEvidence(items, filters), [items, filters]);
+  const paginatedItems = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const dirty = isEvidenceFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   const activityOptions = useMemo(
     () => activityRows.filter((a) => items.some((i) => i.activityId === a.id)).map((a) => ({ id: a.id, label: `${a.goal} (Q${a.quarter})` })),
@@ -130,7 +142,7 @@ export function EvidencePage() {
         onViewChange={setView}
       />
 
-      {visible.length === 0 ? (
+      {paginatedItems.length === 0 ? (
         <EmptyEvidence
           filtered={items.length > 0 && dirty}
           onUpload={() => setUploadOpen(true)}
@@ -139,7 +151,18 @@ export function EvidencePage() {
       ) : view === "gallery" ? (
         <GalleryView items={visible} {...handlers} />
       ) : (
-        <EvidenceTable items={visible} {...handlers} />
+        <>
+          <EvidenceTable items={paginatedItems} {...handlers} />
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="evidence items"
+          />
+        </>
       )}
 
       <ImagePreview

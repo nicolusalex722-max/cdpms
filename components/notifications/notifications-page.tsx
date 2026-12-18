@@ -1,10 +1,11 @@
 // components/notifications/notifications-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Notice } from "@/components/shared/notice";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { NotificationsSummary } from "./notifications-summary";
 import { NotificationFilter } from "./notification-filter";
 import { NotificationList } from "./notification-list";
@@ -29,10 +30,21 @@ export function NotificationsPage() {
   const [filters, setFilters] = useState<NotificationFilters>(DEFAULT_NOTIFICATION_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const visible = useMemo(() => filterNotifications(items, filters), [items, filters]);
+  const paginatedItems = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const unreadCount = items.filter((n) => n.status === "Unread").length;
   const dirty = isNotificationFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   // Read from the list so the dialog always shows the latest state
   const selected = items.find((n) => n.id === selectedId) ?? null;
@@ -84,16 +96,27 @@ export function NotificationsPage() {
         dirty={dirty}
       />
 
-      {visible.length === 0 ? (
+      {paginatedItems.length === 0 ? (
         <EmptyNotifications filtered={dirty} onReset={() => setFilters(DEFAULT_NOTIFICATION_FILTERS)} />
       ) : (
-        <NotificationList
-          items={visible}
-          onOpen={open}
-          onToggleRead={toggleRead}
-          onToggleArchive={toggleArchive}
-          onDelete={remove}
-        />
+        <>
+          <NotificationList
+            items={paginatedItems}
+            onOpen={open}
+            onToggleRead={toggleRead}
+            onToggleArchive={toggleArchive}
+            onDelete={remove}
+          />
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="notifications"
+          />
+        </>
       )}
 
       <NotificationDetails

@@ -1,11 +1,12 @@
 // components/reports/reports-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Plus, X } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { ReportsSummary } from "./reports-summary";
 import { ReportCard } from "./report-card";
 import { ReportFilter } from "./report-filter";
@@ -45,9 +46,20 @@ export function ReportsPage() {
   const [previewing, setPreviewing] = useState<ReportRow | null>(null);
   const [exporting, setExporting] = useState<{ report: ReportRow; format: ExportFormat } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const visible = useMemo(() => filterReports(reports, filters), [reports, filters]);
+  const paginatedReports = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const dirty = isReportFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   const openGenerate = (type: ReportType = "Quarterly") => setGenerate({ open: true, type });
 
@@ -130,19 +142,30 @@ export function ReportsPage() {
         dirty={dirty}
       />
 
-      {visible.length === 0 ? (
+      {paginatedReports.length === 0 ? (
         <EmptyReports
           filtered={reports.length > 0 && dirty}
           onGenerate={() => openGenerate()}
           onReset={() => setFilters(DEFAULT_REPORT_FILTERS)}
         />
       ) : (
-        <ReportTable
-          reports={visible}
-          onPreview={setPreviewing}
-          onExport={(report, format) => setExporting({ report, format })}
-          onArchive={handleArchive}
-        />
+        <>
+          <ReportTable
+            reports={paginatedReports}
+            onPreview={setPreviewing}
+            onExport={(report, format) => setExporting({ report, format })}
+            onArchive={handleArchive}
+          />
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="reports"
+          />
+        </>
       )}
 
       <ReportHistory items={history} />

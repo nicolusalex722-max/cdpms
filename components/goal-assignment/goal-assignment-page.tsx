@@ -1,13 +1,14 @@
 // components/goal-assignment/goal-assignment-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Notice } from "@/components/shared/notice";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { getProfile } from "@/lib/cdpms/settings";
 import {
   createAssignment,
@@ -43,6 +44,8 @@ export function GoalAssignmentPage() {
   const [editing, setEditing] = useState<GoalAssignment | null>(null);
   const [removing, setRemoving] = useState<GoalAssignment | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const manage = canManageAssignments();
   const officer = currentOfficer();
@@ -53,7 +56,16 @@ export function GoalAssignmentPage() {
     [assignments, manage, officer],
   );
   const visible = useMemo(() => filterAssignments(own, filters), [own, filters]);
+  const paginatedAssignments = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const dirty = isAssignmentFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   function openCreate() {
     setEditing(null);
@@ -126,19 +138,30 @@ export function GoalAssignmentPage() {
         dirty={dirty}
       />
 
-      {visible.length === 0 ? (
+      {paginatedAssignments.length === 0 ? (
         <EmptyAssignments
           filtered={own.length > 0 && dirty}
           onCreate={manage ? openCreate : undefined}
           onReset={() => setFilters(DEFAULT_ASSIGNMENT_FILTERS)}
         />
       ) : (
-        <GoalAssignmentTable
-          assignments={visible}
-          onEdit={manage ? openEdit : undefined}
-          onReassign={manage ? openReassign : undefined}
-          onDelete={manage ? setRemoving : undefined}
-        />
+        <>
+          <GoalAssignmentTable
+            assignments={paginatedAssignments}
+            onEdit={manage ? openEdit : undefined}
+            onReassign={manage ? openReassign : undefined}
+            onDelete={manage ? setRemoving : undefined}
+          />
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="assignments"
+          />
+        </>
       )}
 
       <GoalAssignmentForm

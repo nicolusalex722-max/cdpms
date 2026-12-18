@@ -1,7 +1,7 @@
 // components/activities/activities-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -16,6 +16,7 @@ import { ActivityDetailsDialog } from "./activity-details";
 import { ActivityForm } from "./activity-form";
 import { ActivityReviewDialog } from "./activity-review-dialog";
 import { EmptyActivities } from "./empty-activities";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import {
   activityRows,
   createActivity,
@@ -49,9 +50,20 @@ export function ActivitiesPage() {
   const [reviewing, setReviewing] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState<Activity | null>(null);
   const [notice, setNotice] = useState<NoticeState | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const visible = useMemo(() => filterActivities(activities, filters), [activities, filters]);
+  const paginatedActivities = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const dirty = isActivityFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   // Read from the list so the details dialog always shows the latest state
   const viewing = activities.find((a) => a.id === viewingId) ?? null;
@@ -123,7 +135,7 @@ export function ActivitiesPage() {
         dirty={dirty}
       />
 
-      {visible.length === 0 ? (
+      {paginatedActivities.length === 0 ? (
         <EmptyActivities
           filtered={activities.length > 0 && dirty}
           onStart={openNew}
@@ -133,14 +145,14 @@ export function ActivitiesPage() {
         <>
           {/* Cards on small screens, table from md up */}
           <div className="grid gap-4 md:hidden">
-            {visible.map((a) => (
+            {paginatedActivities.map((a) => (
               <ActivityCard key={a.id} activity={a} onView={(x) => setViewingId(x.id)} />
             ))}
           </div>
 
           <div className="hidden md:block">
             <ActivitiesTable
-              activities={visible}
+              activities={paginatedActivities}
               onView={(a) => setViewingId(a.id)}
               onEdit={openEdit}
               onSubmit={handleSubmit}
@@ -148,6 +160,15 @@ export function ActivitiesPage() {
               onDelete={setDeleting}
             />
           </div>
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="activities"
+          />
         </>
       )}
 

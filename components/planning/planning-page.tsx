@@ -1,11 +1,12 @@
 // components/planning/planning-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { PlanningStats } from "./planning-stats";
 import { GoalFilter } from "./goal-filter";
 import { GoalTable } from "./goal-table";
@@ -22,9 +23,20 @@ export function PlanningPage() {
   const [filters, setFilters] = useState<GoalFilters>(DEFAULT_FILTERS);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Goal | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const visible = useMemo(() => filterGoals(goals, filters), [goals, filters]);
+  const paginatedGoals = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const dirty = isFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   function openCreate() {
     setEditing(null);
@@ -73,21 +85,32 @@ export function PlanningPage() {
         dirty={dirty}
       />
 
-      {visible.length === 0 ? (
+      {paginatedGoals.length === 0 ? (
         <EmptyGoals
           filtered={goals.length > 0 && dirty}
           onCreate={openCreate}
           onReset={() => setFilters(DEFAULT_FILTERS)}
         />
       ) : (
-        <GoalTable
-          goals={visible}
-          onEdit={(g) => {
-            setEditing(g);
-            setFormOpen(true);
-          }}
-          onDelete={handleDelete}
-        />
+        <>
+          <GoalTable
+            goals={paginatedGoals}
+            onEdit={(g) => {
+              setEditing(g);
+              setFormOpen(true);
+            }}
+            onDelete={handleDelete}
+          />
+
+          <DataTablePagination
+            totalCount={visible.length}
+            pageSize={pageSize}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            recordLabel="goals"
+          />
+        </>
       )}
 
       <GoalForm

@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import {
   ClipboardList,
   Target,
@@ -15,6 +18,7 @@ import { ActivityCard } from "./activity-card";
 import { DeadlineCard } from "./deadline-card";
 import { QuickActionCard } from "./quick-action-card";
 import { QuarterlyReportTable } from "./quarterly-report-table";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 
 import { activityRows } from "@/lib/cdpms/activities";
 import { dashboardFeed } from "@/lib/cdpms/dashboard";
@@ -35,6 +39,14 @@ export function DashboardPage() {
   const s = summarize(rows);
   const { from, to } = reportPeriod(FISCAL_YEAR, `Q${CURRENT_QUARTER}`);
   const station = organization.find((o) => o.label === "Office Address")?.value;
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const paginatedRows = useMemo(
+    () => rows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [rows, currentPage, pageSize],
+  );
 
   const feed = dashboardFeed(activityRows, currentUser.shortName);
   const deadlines = upcomingDeadlines()
@@ -97,13 +109,24 @@ export function DashboardPage() {
 
       {/* Fomu Na. 3 */}
       <QuarterlyReportTable
-        rows={rows}
+        rows={paginatedRows}
         fiscalYear={FISCAL_YEAR}
         from={from}
         to={to}
         station={station}
         officer={{ name: currentUser.name, title: "Afisa Maendeleo ya Jamii" }}
       />
+
+      {rows.length > 0 && (
+        <DataTablePagination
+          totalCount={rows.length}
+          pageSize={pageSize}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          recordLabel="activities"
+        />
+      )}
 
       {/* Bottom */}
       <div className="grid gap-6 lg:grid-cols-3">

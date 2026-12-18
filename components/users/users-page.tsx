@@ -1,12 +1,13 @@
 // components/users/users-page.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { UsersSummary } from "./users-summary";
 import { UserFilter } from "./user-filter";
 import { UsersTable } from "./users-table";
@@ -42,10 +43,21 @@ export function UsersPage() {
   const [profile, setProfile] = useState<UserRow | null>(null);
   const [deleting, setDeleting] = useState<UserRow | null>(null);
   const [notice, setNotice] = useState<NoticeState | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const visible = useMemo(() => filterUsers(users, filters), [users, filters]);
+  const paginatedUsers = useMemo(
+    () => visible.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [visible, currentPage, pageSize],
+  );
   const departments = useMemo(() => departmentSummaries(users), [users]);
   const dirty = isUserFiltered(filters);
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   const say = (tone: NoticeState["tone"], text: string) => setNotice({ tone, text });
 
@@ -144,21 +156,32 @@ export function UsersPage() {
           dirty={dirty}
         />
 
-        {visible.length === 0 ? (
+        {paginatedUsers.length === 0 ? (
           <EmptyUsers
             filtered={users.length > 0 && dirty}
             onAdd={openAdd}
             onReset={() => setFilters(DEFAULT_USER_FILTERS)}
           />
         ) : (
-          <UsersTable
-            users={visible}
-            onView={setProfile}
-            onEdit={openEdit}
-            onResetPassword={handleResetPassword}
-            onToggleStatus={handleToggleStatus}
-            onDelete={requestDelete}
-          />
+          <>
+            <UsersTable
+              users={paginatedUsers}
+              onView={setProfile}
+              onEdit={openEdit}
+              onResetPassword={handleResetPassword}
+              onToggleStatus={handleToggleStatus}
+              onDelete={requestDelete}
+            />
+
+            <DataTablePagination
+              totalCount={visible.length}
+              pageSize={pageSize}
+              currentPage={currentPage}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              recordLabel="users"
+            />
+          </>
         )}
       </section>
 
