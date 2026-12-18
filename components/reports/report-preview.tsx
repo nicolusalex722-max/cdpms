@@ -12,17 +12,19 @@ import {
 } from "@/components/ui/dialog";
 import { Meter } from "@/components/dashboard/meter";
 import { QuarterlyReportTable } from "@/components/dashboard/quarterly-report-table";
-import { sampleRows, summarize, TONE_TEXT, toneOf } from "@/lib/cdpms/report";
+import { fomuRows, quarterNumber } from "@/lib/cdpms/fomu";
+import { summarize, TONE_TEXT, toneOf } from "@/lib/cdpms/report";
 import { summarizeGoals, sampleGoals } from "@/lib/cdpms/goals";
 import { currentUser } from "@/lib/cdpms/user";
 import { reportPeriod } from "@/lib/cdpms/reports";
 import { cn } from "@/lib/utils";
-import { ReportStatusBadge } from "./report-status";
-import type { ReportRow } from "./types";
+import { ReportStatusBadge } from "@/components/reports/report-status";
+import type { ReportRow } from "@/components/reports/types";
 
 export function ReportPreview({ report }: { report: ReportRow }) {
   // TODO: load the figures that belong to this report
-  const s = summarize(sampleRows);
+  const rows = fomuRows(quarterNumber(report.quarter));
+  const s = summarize(rows);
   const g = summarizeGoals(sampleGoals);
   const { from, to } = reportPeriod(report.year, report.quarter);
   const rate = report.type === "Annual" ? s.annualRate : s.quarterRate;
@@ -50,7 +52,8 @@ export function ReportPreview({ report }: { report: ReportRow }) {
 
       {report.type === "Quarterly" ? (
         <QuarterlyReportTable
-          rows={sampleRows}
+          rows={rows}
+          fiscalYear={report.year}
           from={from}
           to={to}
           station="Halmashauri ya Jiji la Mbeya"
