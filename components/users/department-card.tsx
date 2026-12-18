@@ -18,12 +18,12 @@ export function DepartmentCard({ department: d, selected, onSelect }: Department
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-card p-4 text-left shadow-sm transition-colors",
+        "flex flex-col gap-3 rounded-xl border bg-card p-2 text-left shadow-sm transition-colors",
         "hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         selected && "border-primary bg-primary/5 ring-1 ring-primary/30",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex item center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="rounded-lg bg-primary/10 p-2 text-primary">
             <Building2 className="h-4 w-4" />

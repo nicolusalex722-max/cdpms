@@ -4,7 +4,8 @@ import {
   TrendingUp,
   CheckCircle,
   FilePlus2,
-  FileSpreadsheet,
+  ClipboardCheck,
+  UserRoundCheck,
 } from "lucide-react";
 
 import { StatCard } from "./stat-card";
@@ -15,11 +16,30 @@ import { DeadlineCard } from "./deadline-card";
 import { QuickActionCard } from "./quick-action-card";
 import { QuarterlyReportTable } from "./quarterly-report-table";
 
-import { sampleRows, summarize } from "@/lib/cdpms/report";
+import { activityRows } from "@/lib/cdpms/activities";
+import { dashboardFeed } from "@/lib/cdpms/dashboard";
+import { fomuRows } from "@/lib/cdpms/fomu";
+import { CURRENT_QUARTER } from "@/lib/cdpms/performance";
+import { summarize } from "@/lib/cdpms/report";
+import { reportPeriod } from "@/lib/cdpms/reports";
+import { organization } from "@/lib/cdpms/settings";
+import { upcomingDeadlines } from "@/lib/cdpms/supervisor";
+import { currentUser } from "@/lib/cdpms/user";
+
+const FISCAL_YEAR = "2025/2026";
 
 export function DashboardPage() {
-  const rows = sampleRows; // TODO: replace with data from your API
+  // Everything here is derived from Planning and Activities, the same data as every other page.
+  // TODO: replace with data from your API
+  const rows = fomuRows(CURRENT_QUARTER);
   const s = summarize(rows);
+  const { from, to } = reportPeriod(FISCAL_YEAR, `Q${CURRENT_QUARTER}`);
+  const station = organization.find((o) => o.label === "Office Address")?.value;
+
+  const feed = dashboardFeed(activityRows, currentUser.shortName);
+  const deadlines = upcomingDeadlines()
+    .slice(0, 3)
+    .map((d) => ({ title: d.name, date: d.due, remaining: d.remaining, urgent: d.priority === "High" }));
 
   return (
     <div className="space-y-6">
@@ -28,7 +48,7 @@ export function DashboardPage() {
         <StatCard
           title="Planned activities"
           value={String(s.count)}
-          description="FY 2025/2026"
+          description={`Quarter ${CURRENT_QUARTER}, FY ${FISCAL_YEAR}`}
           icon={ClipboardList}
           tone="info"
         />
@@ -78,32 +98,24 @@ export function DashboardPage() {
       {/* Fomu Na. 3 */}
       <QuarterlyReportTable
         rows={rows}
-        from="01/10/2025"
-        to="31/12/2025"
-        station="Halmashauri ya Jiji la Mbeya"
-        officer={{ name: "", title: "Afisa Maendeleo ya Jamii" }}
+        fiscalYear={FISCAL_YEAR}
+        from={from}
+        to={to}
+        station={station}
+        officer={{ name: currentUser.name, title: "Afisa Maendeleo ya Jamii" }}
       />
 
       {/* Bottom */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <ActivityCard
-          activities={[
-            { title: "Quarter 2 report drafted", time: "2h ago" },
-            { title: "Group registrations updated", time: "Yesterday" },
-          ]}
-        />
+        <ActivityCard activities={feed} />
 
-        <DeadlineCard
-          items={[
-            { title: "Submit Fomu Na. 3", date: "Dec 15", urgent: true },
-            { title: "Annual plan review", date: "Jan 10" },
-          ]}
-        />
+        <DeadlineCard items={deadlines} />
 
         <QuickActionCard
           actions={[
-            { label: "Create quarterly report", icon: FilePlus2 },
-            { label: "Export to Excel", icon: FileSpreadsheet },
+            { label: "Create quarterly report", icon: FilePlus2, href: "/reports" },
+            { label: "Report an activity", icon: ClipboardCheck, href: "/activities" },
+            { label: "My assigned goals", icon: UserRoundCheck, href: "/assignments" },
           ]}
         />
       </div>

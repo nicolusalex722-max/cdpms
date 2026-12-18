@@ -1,66 +1,81 @@
-import { quarterlyTrend } from "@/lib/cdpms/report";
+// components/performance/performance-chart.tsx
+"use client";
 
-interface PerformanceChartProps {
-  data?: typeof quarterlyTrend;
-}
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { trendData } from "@/lib/cdpms/performance";
 
-/** Cumulative planned vs actual performance by quarter (no chart library needed). */
-export function PerformanceChart({ data = quarterlyTrend }: PerformanceChartProps) {
+const TICK = { fill: "var(--muted-foreground)", fontSize: 12 };
+
+export function PerformanceChart() {
   return (
-    <div className="flex h-80 flex-col rounded-xl border bg-card p-5 shadow-sm">
-      <div className="flex items-start justify-between">
-        <div>
-          <h3 className="font-semibold">Performance Overview</h3>
-          <p className="text-xs text-muted-foreground">
-            Cumulative plan vs actual, FY 2025/2026
-          </p>
+    <Card>
+      <CardHeader>
+        <CardTitle>Performance Trend</CardTitle>
+        <CardDescription>Cumulative actual against plan, FY 2025/2026 (July to June)</CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label="Line chart of cumulative actual performance compared with the planned target for each month of the financial year"
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={trendData} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="month" tick={TICK} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+              <YAxis
+                domain={[0, 100]}
+                ticks={[0, 25, 50, 75, 100]}
+                tickFormatter={(v) => `${v}%`}
+                tick={TICK}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                formatter={(v) => `${v}%`}
+                contentStyle={{
+                  background: "var(--card)",
+                  border: "1px solid var(--border)",
+                  borderRadius: 8,
+                  fontSize: 12,
+                  color: "var(--foreground)",
+                }}
+              />
+              <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
+              <Line
+                name="Planned"
+                type="monotone"
+                dataKey="target"
+                stroke="var(--warning)"
+                strokeWidth={2}
+                strokeDasharray="5 4"
+                dot={false}
+              />
+              <Line
+                name="Actual"
+                type="monotone"
+                dataKey="actual"
+                stroke="var(--primary)"
+                strokeWidth={3}
+                dot={{ r: 3, fill: "var(--primary)" }}
+                activeDot={{ r: 5 }}
+                connectNulls={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
-
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <i className="h-2.5 w-2.5 rounded-sm bg-gold" /> Planned
-          </span>
-          <span className="flex items-center gap-1.5">
-            <i className="h-2.5 w-2.5 rounded-sm bg-primary" /> Actual
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-4 grid flex-1 grid-cols-4 gap-6 border-b">
-        {data.map((q) => (
-          <div
-            key={q.label}
-            className="flex h-full items-end justify-center gap-2"
-            role="img"
-            aria-label={`${q.label}: planned ${q.planned}%, actual ${q.actual ?? "not yet reported"}${q.actual !== null ? "%" : ""}`}
-          >
-            <Bar value={q.planned} className="bg-gold" />
-            {q.actual !== null ? (
-              <Bar value={q.actual} className="bg-primary" />
-            ) : (
-              <div className="w-8 rounded-t-md border border-dashed border-border" style={{ height: "8%" }} />
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-4 gap-6 pt-2 text-center text-xs font-medium text-muted-foreground">
-        {data.map((q) => (
-          <span key={q.label}>{q.label}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Bar({ value, className }: { value: number; className: string }) {
-  return (
-    <div className="flex h-full flex-col justify-end">
-      <span className="mb-1 text-center text-[11px] font-semibold tabular-nums">{value}%</span>
-      <div
-        className={`w-8 rounded-t-md ${className}`}
-        style={{ height: `${value * 0.78}%` }}
-      />
-    </div>
+      </CardContent>
+    </Card>
   );
 }

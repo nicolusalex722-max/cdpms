@@ -104,7 +104,7 @@ export function UsersPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       <PageHeader
         title="Users"
         description="Manage users, departments and system access."
@@ -123,7 +123,7 @@ export function UsersPage() {
 
       <UsersSummary users={users} />
 
-      <section className="space-y-3">
+      <section className="space-y-6">
         <h3 className="font-semibold">Departments</h3>
         <DepartmentGrid
           departments={departments}

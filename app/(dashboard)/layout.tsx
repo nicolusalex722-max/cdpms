@@ -37,7 +37,7 @@ export default function DashboardLayout({
 
         <AppHeader />
 
-        <main className="flex-1 p-6 bg-background text-foreground min-h-screen">
+        <main className="flex-1 min-w-0 p-6 bg-background text-foreground min-h-screen">
 
           {children}
 

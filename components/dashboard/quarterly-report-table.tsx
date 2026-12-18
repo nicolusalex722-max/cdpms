@@ -9,15 +9,17 @@ import { cn } from "@/lib/utils";
 
 interface QuarterlyReportTableProps {
   rows: ActivityTarget[];
+  /** Financial year shown in the "Lengo la mwaka" heading */
+  fiscalYear?: string;
   from?: string;
   to?: string;
   station?: string;
   officer?: { name?: string; title?: string };
 }
 
-const HEADERS = [
+const headers = (fiscalYear: string) => [
   { sw: "NA", en: "No." },
-  { sw: "Lengo la mwaka 2025/2026", en: "Annual target" },
+  { sw: `Lengo la mwaka ${fiscalYear}`, en: "Annual target" },
   { sw: "Lengo la robo mwaka", en: "Quarter target" },
   { sw: "Utekelezaji lengo la robo mwaka", en: "Quarter actual" },
   { sw: "% ya utekelezaji wa lengo la robo mwaka", en: "Quarter %" },
@@ -28,6 +30,7 @@ const HEADERS = [
 
 export function QuarterlyReportTable({
   rows,
+  fiscalYear = "2025/2026",
   from = "…",
   to = "…",
   station = "…",
@@ -51,10 +54,11 @@ export function QuarterlyReportTable({
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[960px] border-collapse text-sm">
+        <table className="w-full min-w-240 border-collapse text-sm">
+          <caption className="sr-only">Fomu Na. 3: quarterly implementation of planned activities</caption>
           <thead>
             <tr className="bg-secondary text-secondary-foreground">
-              {HEADERS.map((h) => (
+              {headers(fiscalYear).map((h) => (
                 <th
                   key={h.sw}
                   scope="col"
@@ -70,6 +74,13 @@ export function QuarterlyReportTable({
           </thead>
 
           <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={8} className="px-3 py-10 text-center text-muted-foreground">
+                  No activities are planned for this quarter.
+                </td>
+              </tr>
+            )}
             {rows.map((row, i) => {
               const q = percent(row.quarterActual, row.quarterTarget);
               const a = percent(row.annualActual, row.annualTarget);

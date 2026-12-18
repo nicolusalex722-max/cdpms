@@ -9,7 +9,7 @@ const ICON_TONE: Record<StatTone, string> = {
   info: "bg-info/10 text-info",
   success: "bg-success/10 text-success",
   danger: "bg-destructive/10 text-destructive",
-  };
+};
 
 interface StatCardProps {
   title: string;
@@ -31,13 +31,14 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">{title}</p>
-          <h2 className="mt-2 text-3xl font-bold tabular-nums">{value}</h2>
+          {/* A figure, not a heading: eight cards on a page should not make eight <h2>s */}
+          <p className="mt-2 text-3xl font-bold tabular-nums">{value}</p>
           {description && (
             <p className="mt-1 text-xs text-muted-foreground">{description}</p>
           )}
         </div>
 
-        <div className={cn("rounded-lg p-3", ICON_TONE[tone])}>
+        <div className={cn("rounded-lg p-3", ICON_TONE[tone])} aria-hidden>
           <Icon size={22} />
         </div>
       </div>

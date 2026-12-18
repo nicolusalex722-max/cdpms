@@ -31,7 +31,7 @@ export function UsersTable({ users, onView, onEdit, onResetPassword, onToggleSta
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-250 text-sm">
+        <table className="w-full min-w-205 text-sm">
           <caption className="sr-only">System users</caption>
 
           <thead>
@@ -49,7 +49,7 @@ export function UsersTable({ users, onView, onEdit, onResetPassword, onToggleSta
 
               return (
                 <tr key={u.id} className="border-b transition-colors last:border-0 even:bg-muted/40 hover:bg-accent/50">
-                  <td className="px-4 py-3">
+                  <td className="max-w-xs px-4 py-3 font-medium">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
                         <AvatarFallback className="bg-primary/10 font-semibold text-primary">
